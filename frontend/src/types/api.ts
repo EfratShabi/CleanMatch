@@ -116,29 +116,30 @@ export type Booking = {
   isCompleted: boolean
 }
 
-// POST /api/cleaners/search/chat
-export type SearchField = 'Date' | 'Start' | 'Hours'
-
-export type SearchIntent = {
-  date: string | null // yyyy-MM-dd
-  start: string | null // HH:mm:ss
-  hours: number | null
-  maxPrice: number | null
+// POST /api/agent/chat
+// One message of the conversation. Besides the texts it can be a tool request (role "assistant" with toolCall)
+// or a tool result (role "tool"). The browser keeps all of them and sends them back, because the server keeps no memory.
+export type AgentToolCall = {
+  name: string
+  argumentsJson: string
+  providerData: string | null // opaque value that must travel back unchanged
 }
 
-export type ChatRequest = {
+export type AgentMessage = {
+  role: 'user' | 'assistant' | 'tool'
   text: string
-  known: SearchIntent | null
-  asked: SearchField | null
+  toolCall: AgentToolCall | null
+  toolName: string | null
 }
 
-export type ChatStatus = 'NotUnderstood' | 'NeedsMore' | 'Results'
+export type AgentRequest = {
+  text: string
+  history: AgentMessage[]
+}
 
-export type ChatReply = {
-  status: ChatStatus
-  intent: SearchIntent
-  nextField: SearchField | null
-  results: CleanerSearchResult[] | null
+export type AgentReply = {
+  text: string
+  newMessages: AgentMessage[]
 }
 
 // GET /api/auth/me

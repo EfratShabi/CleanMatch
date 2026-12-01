@@ -1,6 +1,6 @@
 import { apiFetch } from '@/lib/api'
-import type { ChatReply, ChatRequest } from '@/types/api'
+import type { AgentReply, AgentRequest } from '@/types/api'
 
-export function sendChatMessage(request: ChatRequest) {
-  return apiFetch<ChatReply>('/api/cleaners/search/chat', { method: 'POST', body: request })
+export function sendAgentMessage(request: AgentRequest) {
+  return apiFetch<AgentReply>('/api/agent/chat', { method: 'POST', body: request })
 }

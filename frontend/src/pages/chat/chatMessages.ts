@@ -1,19 +1,14 @@
-import type { ChatReply, CleanerSearchResult, SearchField, SearchIntent, SearchParams } from '@/types/api'
+import type { AgentMessage, CleanerSearchResult, SearchParams } from '@/types/api'
 
+// What the screen shows. The conversation the server needs (tool requests and results too) is kept separately.
 export type Message = {
   id: string
   role: 'user' | 'assistant'
   text: string
   isError?: boolean
-  // present on an answer that carries search results
+  // present on a bubble that shows search results as cards
   results?: CleanerSearchResult[]
   search?: SearchParams
-}
-
-const QUESTIONS: Record<SearchField, string> = {
-  Date: 'לאיזה יום?',
-  Start: 'באיזו שעה?',
-  Hours: 'לכמה שעות?',
 }
 
 export const newMessage = (role: Message['role'], text: string, extra: Partial<Message> = {}): Message => ({
@@ -25,40 +20,45 @@ export const newMessage = (role: Message['role'], text: string, extra: Partial<M
 
 export const WELCOME = newMessage(
   'assistant',
-  'היי! ספרי לי מה את מחפשת, למשל: "מנקה מחר בבוקר ל-3 שעות עד 80 ש״ח".',
+  'היי! ספרי לי מה את מחפשת, למשל: "מנקה ביום ראשון בבוקר ל-3 שעות עד 80 ש״ח".',
 )
 
-// The server also sends nextMissingField inside the intent; only the four real fields go back as "known".
-export function toKnown(intent: SearchIntent): SearchIntent {
-  return { date: intent.date, start: intent.start, hours: intent.hours, maxPrice: intent.maxPrice }
+// Turns the messages of one agent turn into bubbles:
+//  - the customer's own message is skipped (it was shown the moment she sent it),
+//  - a tool request is skipped (internal),
+//  - the result of search_cleaners becomes a bubble of cards,
+//  - the assistant's text becomes a text bubble.
+export function toBubbles(newMessages: AgentMessage[]): Message[] {
+  const bubbles: Message[] = []
+  const lastArguments = new Map<string, string>() // tool name -> arguments of its latest request
+
+  for (const message of newMessages) {
+    if (message.role === 'assistant' && message.toolCall) {
+      lastArguments.set(message.toolCall.name, message.toolCall.argumentsJson)
+    } else if (message.role === 'tool' && message.toolName === 'search_cleaners') {
+      const bubble = searchBubble(message.text, lastArguments.get('search_cleaners'))
+      if (bubble) bubbles.push(bubble)
+    } else if (message.role === 'assistant' && message.text.trim() !== '') {
+      bubbles.push(newMessage('assistant', message.text))
+    }
+  }
+
+  return bubbles
 }
 
-export function toAssistantMessage(reply: ChatReply): Message {
-  switch (reply.status) {
-    case 'NotUnderstood':
-      return newMessage(
-        'assistant',
-        reply.nextField
-          ? `לא הבנתי, אפשר לנסח אחרת? ${QUESTIONS[reply.nextField]}`
-          : 'לא הבנתי, אפשר לנסח אחרת?',
-      )
-    case 'NeedsMore':
-      return newMessage('assistant', QUESTIONS[reply.nextField!])
-    case 'Results': {
-      const { intent } = reply
-      const results = reply.results ?? []
-      if (results.length === 0) {
-        return newMessage('assistant', 'לא נמצאו מנקות מתאימות. אפשר לנסות יום, שעה או מחיר אחרים.')
-      }
-      return newMessage('assistant', `מצאתי ${results.length} מנקות:`, {
-        results,
-        search: {
-          date: intent.date!,
-          start: intent.start!.slice(0, 5),
-          hours: intent.hours!,
-          maxPrice: intent.maxPrice,
-        },
-      })
-    }
+// The tool answers with JSON on success and with plain text on an error; an error simply gets no cards
+// (the assistant explains it in words).
+function searchBubble(resultText: string, argumentsJson: string | undefined): Message | null {
+  try {
+    const results = JSON.parse(resultText) as CleanerSearchResult[]
+    const args = JSON.parse(argumentsJson ?? '{}') as { date?: string; start?: string; hours?: number; maxPricePerHour?: number }
+    if (!Array.isArray(results) || results.length === 0 || !args.date || !args.start || !args.hours) return null
+
+    return newMessage('assistant', `מצאתי ${results.length} מנקות:`, {
+      results,
+      search: { date: args.date, start: args.start, hours: args.hours, maxPrice: args.maxPricePerHour ?? null },
+    })
+  } catch {
+    return null
   }
 }

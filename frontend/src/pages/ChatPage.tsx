@@ -2,35 +2,34 @@ import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
-import { sendChatMessage } from '@/api/chat'
+import { sendAgentMessage } from '@/api/chat'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { getErrorMessage } from '@/lib/errors'
 import { ChatBubble } from '@/pages/chat/ChatBubble'
-import { WELCOME, newMessage, toAssistantMessage, toKnown } from '@/pages/chat/chatMessages'
+import { WELCOME, newMessage, toBubbles } from '@/pages/chat/chatMessages'
 import type { Message } from '@/pages/chat/chatMessages'
-import type { SearchField, SearchIntent } from '@/types/api'
+import type { AgentMessage } from '@/types/api'
 
 const MAX_LENGTH = 500 // the same limit the server enforces
 const SLOW_AFTER_MS = 8000
 
 export default function ChatPage() {
+  // What the screen shows.
   const [messages, setMessages] = useState<Message[]>([WELCOME])
   const [text, setText] = useState('')
 
-  // The server remembers nothing between requests, so the browser keeps the conversation:
-  // what is already known, and which question was just asked.
-  const [known, setKnown] = useState<SearchIntent | null>(null)
-  const [asked, setAsked] = useState<SearchField | null>(null)
+  // What the server needs next time: every message so far, including the tool requests and results.
+  // The server remembers nothing between requests, so the browser keeps the conversation.
+  const [transcript, setTranscript] = useState<AgentMessage[]>([])
 
   const bottomRef = useRef<HTMLDivElement>(null)
 
   const mutation = useMutation({
-    mutationFn: (message: string) => sendChatMessage({ text: message, known, asked }),
+    mutationFn: (message: string) => sendAgentMessage({ text: message, history: transcript }),
     onSuccess: (reply) => {
-      setKnown(toKnown(reply.intent))
-      setAsked(reply.nextField)
-      setMessages((current) => [...current, toAssistantMessage(reply)])
+      setTranscript((current) => [...current, ...reply.newMessages])
+      setMessages((current) => [...current, ...toBubbles(reply.newMessages)])
     },
     onError: (error) => {
       setMessages((current) => [...current, newMessage('assistant', getErrorMessage(error), { isError: true })])
@@ -62,11 +61,23 @@ export default function ChatPage() {
     mutation.mutate(message)
   }
 
+  function startOver() {
+    setMessages([WELCOME])
+    setTranscript([])
+    setText('')
+    mutation.reset()
+  }
+
   return (
     <main className="mx-auto flex h-dvh max-w-xl flex-col p-4">
       <header className="flex items-center justify-between pb-3">
-        <h1 className="text-lg font-medium">חיפוש בצ׳אט</h1>
-        <Link to="/" className="text-sm underline">לדף הבית</Link>
+        <h1 className="text-lg font-medium">עוזרת החיפוש</h1>
+        <div className="flex items-center gap-3 text-sm">
+          <button type="button" className="underline" onClick={startOver} disabled={mutation.isPending}>
+            שיחה חדשה
+          </button>
+          <Link to="/" className="underline">לדף הבית</Link>
+        </div>
       </header>
 
       <div className="flex-1 space-y-3 overflow-y-auto pb-3">

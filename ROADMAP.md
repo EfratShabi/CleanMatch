@@ -108,7 +108,7 @@ Legend: `[ ]` to do · `[x]` done
 - [x] The agent: `SearchAgent` loop (step ceiling, system instruction with today's date) + `McpToolSession` (the customer's own token) + `POST api/agent/chat`; the browser keeps the history; verified against the real model (asks for a missing duration, searches, answers chit-chat without a tool)
 - [ ] **Human in the loop:** the agent only creates a draft; the customer confirms with a button
 - [x] Chat window in React over the free-text search endpoint (`/chat`; the browser keeps `Known` and `Asked`)
-- [ ] Upgrade the chat to the agent (replaces the fixed question flow, adds booking drafts)
+- [x] The chat window talks to the agent (`/api/agent/chat`): the browser keeps the whole transcript (tool requests and results too) and shows search results as cards; booking drafts still to come (see "Human in the loop")
 - [ ] Test with scenarios: "tomorrow morning", "up to 80 ILS", "someone highly rated near Rehovot"
 
 ## Stage 5 – Polish and deployment
