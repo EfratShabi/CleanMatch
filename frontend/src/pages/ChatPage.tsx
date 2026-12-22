@@ -9,7 +9,7 @@ import { getErrorMessage } from '@/lib/errors'
 import { ChatBubble } from '@/pages/chat/ChatBubble'
 import { WELCOME, newMessage, toBubbles } from '@/pages/chat/chatMessages'
 import type { Message } from '@/pages/chat/chatMessages'
-import type { AgentMessage } from '@/types/api'
+import type { AgentMessage, Booking } from '@/types/api'
 
 const MAX_LENGTH = 500 // the same limit the server enforces
 const SLOW_AFTER_MS = 8000
@@ -61,6 +61,18 @@ export default function ChatPage() {
     mutation.mutate(message)
   }
 
+  // The agent does not see what the browser does. After a confirmed booking we add a message to the conversation,
+  // so that on the next turn it knows the booking exists.
+  function handleBooked(booking: Booking) {
+    const note: AgentMessage = {
+      role: 'user',
+      text: `אישרתי את ההזמנה (מספר ${booking.bookingCode})`,
+      toolCall: null,
+      toolName: null,
+    }
+    setTranscript((current) => [...current, note])
+  }
+
   function startOver() {
     setMessages([WELCOME])
     setTranscript([])
@@ -82,7 +94,7 @@ export default function ChatPage() {
 
       <div className="flex-1 space-y-3 overflow-y-auto pb-3">
         {messages.map((message) => (
-          <ChatBubble key={message.id} message={message} />
+          <ChatBubble key={message.id} message={message} onBooked={handleBooked} />
         ))}
         {mutation.isPending && (
           <p className="text-sm text-muted-foreground">

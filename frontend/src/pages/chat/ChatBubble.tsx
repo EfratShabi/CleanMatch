@@ -1,7 +1,14 @@
 import { CleanerCard } from '@/pages/search/CleanerCard'
+import { DraftCard } from '@/pages/chat/DraftCard'
 import type { Message } from '@/pages/chat/chatMessages'
+import type { Booking } from '@/types/api'
 
-export function ChatBubble({ message }: { message: Message }) {
+type Props = {
+  message: Message
+  onBooked: (booking: Booking) => void
+}
+
+export function ChatBubble({ message, onBooked }: Props) {
   const mine = message.role === 'user'
 
   return (
@@ -21,6 +28,7 @@ export function ChatBubble({ message }: { message: Message }) {
             ))}
           </div>
         )}
+        {message.draft && <DraftCard draft={message.draft} onBooked={onBooked} />}
       </div>
     </div>
   )

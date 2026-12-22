@@ -116,6 +116,19 @@ export type Booking = {
   isCompleted: boolean
 }
 
+// The result of the agent's create_booking_draft tool. A draft is only checked, not booked.
+export type BookingDraft = {
+  cleanerId: number
+  cleanerName: string
+  date: string // yyyy-MM-dd
+  start: string // HH:mm
+  end: string // HH:mm
+  hours: number
+  pricePerHour: number
+  totalPrice: number
+  distanceKm: number
+}
+
 // POST /api/agent/chat
 // One message of the conversation. Besides the texts it can be a tool request (role "assistant" with toolCall)
 // or a tool result (role "tool"). The browser keeps all of them and sends them back, because the server keeps no memory.
