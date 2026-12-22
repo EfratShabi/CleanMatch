@@ -21,6 +21,7 @@ export default function HomePage() {
                 <div className="flex gap-2">
                   <Link to="/chat" className={buttonVariants()}>חיפוש בצ׳אט</Link>
                   <Link to="/search" className={buttonVariants({ variant: 'outline' })}>חיפוש בטופס</Link>
+                  <Link to="/bookings" className={buttonVariants({ variant: 'outline' })}>ההזמנות שלי</Link>
                 </div>
               )}
               <Button variant="outline" onClick={logout}>התנתקי</Button>

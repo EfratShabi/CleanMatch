@@ -90,7 +90,7 @@ Legend: `[ ]` to do · `[x]` done
 - [x] Home page + cleaner search (date, time, duration, price) – the free-text chat search joins in Stage 4
 - [x] Cleaner profile: details, rating, reviews, availability
 - [x] Booking flow and confirmation
-- [ ] "My bookings" (customer) + writing a review
+- [x] "My bookings" (customer): upcoming / finished / cancelled, cancel with a confirmation step, and a review form for finished bookings (built and compiled; to be tried by hand)
 - [ ] Cleaner dashboard: managing availability and bookings
 - [ ] Mobile layout, loading and error states
 
@@ -107,9 +107,9 @@ Legend: `[ ]` to do · `[x]` done
 - [x] Tools `search_cleaners` and `create_booking_draft` (the draft reuses the search, so it applies exactly the rules a real booking applies; unit-tested)
 - [ ] More tools: `get_cleaner_profile`, `get_availability` (optional)
 - [x] The agent: `SearchAgent` loop (step ceiling, system instruction with today's date) + `McpToolSession` (the customer's own token) + `POST api/agent/chat`; the browser keeps the history; verified against the real model (asks for a missing duration, searches, answers chit-chat without a tool)
-- [ ] **Human in the loop:** the agent only creates a draft; the customer confirms with a button (`DraftCard` calls `POST /api/bookings`, then a note goes into the conversation). Built and compiled; still to be tried by hand against the real model (the live check was blocked by the Shabbat middleware)
+- [x] **Human in the loop:** the agent only creates a draft; the customer confirms with a button (`DraftCard` calls `POST /api/bookings`, then a note goes into the conversation). Verified against the real model through the API (search, choose, draft, no booking made by the agent) and tried in the browser
 - [x] Chat window in React over the free-text search endpoint (`/chat`; the browser keeps `Known` and `Asked`)
-- [x] The chat window talks to the agent (`/api/agent/chat`): the browser keeps the whole transcript (tool requests and results too) and shows search results as cards; booking drafts still to come (see "Human in the loop")
+- [x] The chat window talks to the agent (`/api/agent/chat`): the browser keeps the whole transcript (tool requests and results too) and shows search results as cards and booking drafts with a confirm button
 - [ ] Test with scenarios: "tomorrow morning", "up to 80 ILS", "someone highly rated near Rehovot"
 
 ## Stage 5 – Polish and deployment

@@ -3,6 +3,7 @@ import { RequireAuth } from '@/auth/RequireAuth'
 import ChatPage from '@/pages/ChatPage'
 import CleanerProfilePage from '@/pages/CleanerProfilePage'
 import HomePage from '@/pages/HomePage'
+import MyBookingsPage from '@/pages/MyBookingsPage'
 import SearchPage from '@/pages/SearchPage'
 import LoginPage from '@/pages/LoginPage'
 import SignupPage from '@/pages/SignupPage'
@@ -16,6 +17,14 @@ export default function App() {
         element={
           <RequireAuth roles={['customer']}>
             <SearchPage />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/bookings"
+        element={
+          <RequireAuth roles={['customer']}>
+            <MyBookingsPage />
           </RequireAuth>
         }
       />
