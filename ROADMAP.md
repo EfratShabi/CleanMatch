@@ -104,11 +104,12 @@ Legend: `[ ]` to do · `[x]` done
 - [x] `ILlmClient` supports tools (neutral `LlmTool` / `LlmToolCall` / tool messages, Gemini `functionCall` mapping); unit-tested and verified against the real API with a toy tool (request, result, final answer). Gemini's thought signature is always sent back unchanged; whether it is mandatory was not established (the second experiment timed out)
 - [ ] Revisit the 12 second HttpClient timeout once the agent runs (tool conversations may need longer)
 - [x] MCP server in C# (`ModelContextProtocol.AspNetCore` 2.4.0) hosted inside the API at `/mcp`, protected by the same JWT, built on the existing Services; verified with a real MCP client (tools/list, a valid call, readable errors)
-- [ ] Tools: `search_cleaners`, `get_cleaner_profile`, `get_availability`, `create_booking_draft`
+- [x] Tools `search_cleaners` and `create_booking_draft` (the draft reuses the search, so it applies exactly the rules a real booking applies; unit-tested)
+- [ ] More tools: `get_cleaner_profile`, `get_availability` (optional)
 - [x] The agent: `SearchAgent` loop (step ceiling, system instruction with today's date) + `McpToolSession` (the customer's own token) + `POST api/agent/chat`; the browser keeps the history; verified against the real model (asks for a missing duration, searches, answers chit-chat without a tool)
-- [ ] **Human in the loop:** the agent only creates a draft; the customer confirms with a button
+- [ ] **Human in the loop:** the agent only creates a draft; the customer confirms with a button (`DraftCard` calls `POST /api/bookings`, then a note goes into the conversation). Built and compiled; still to be tried by hand against the real model (the live check was blocked by the Shabbat middleware)
 - [x] Chat window in React over the free-text search endpoint (`/chat`; the browser keeps `Known` and `Asked`)
-- [ ] Upgrade the chat to the agent (replaces the fixed question flow, adds booking drafts)
+- [x] The chat window talks to the agent (`/api/agent/chat`): the browser keeps the whole transcript (tool requests and results too) and shows search results as cards; booking drafts still to come (see "Human in the loop")
 - [ ] Test with scenarios: "tomorrow morning", "up to 80 ILS", "someone highly rated near Rehovot"
 
 ## Stage 5 – Polish and deployment
