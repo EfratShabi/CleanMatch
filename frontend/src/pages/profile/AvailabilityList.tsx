@@ -1,7 +1,5 @@
-import { hhmm } from '@/lib/time'
+import { DAY_NAMES, hhmm } from '@/lib/time'
 import type { AvailabilitySlot } from '@/types/api'
-
-const DAY_NAMES = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת']
 
 export function AvailabilityList({ slots }: { slots: AvailabilitySlot[] }) {
   if (slots.length === 0) {

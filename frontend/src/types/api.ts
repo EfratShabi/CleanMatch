@@ -67,6 +67,13 @@ export type AvailabilitySlot = {
   endTime: string
 }
 
+// PUT /api/cleaners/{id}/availability: the whole week is sent every time (the server replaces the old week).
+export type AvailabilitySlotInput = {
+  dayOfWeek: number // 0 = Sunday
+  startTime: string // HH:mm:ss
+  endTime: string
+}
+
 export type CleanerProfile = {
   id: number
   firstName: string

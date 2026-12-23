@@ -1,7 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { getMyBookings } from '@/api/bookings'
+import { useAuth } from '@/auth/useAuth'
 import { getErrorMessage } from '@/lib/errors'
+import { AvailabilityEditor } from '@/pages/dashboard/AvailabilityEditor'
 import { CleanerBookingCard } from '@/pages/dashboard/CleanerBookingCard'
 import type { Booking } from '@/types/api'
 
@@ -9,6 +11,8 @@ import type { Booking } from '@/types/api'
 const when = (b: Booking) => `${b.date.slice(0, 10)} ${b.startWork}`
 
 export default function CleanerDashboardPage() {
+  const { user } = useAuth()
+
   // The same request the customer's page makes: the server looks at the token and returns this cleaner's bookings.
   const bookings = useQuery({
     queryKey: ['bookings', 'mine'],
@@ -27,6 +31,13 @@ export default function CleanerDashboardPage() {
         <h1 className="text-lg font-medium">הדשבורד שלי</h1>
         <Link to="/" className="text-sm underline">לדף הבית</Link>
       </header>
+
+      {user?.cleanerId != null && (
+        <section className="space-y-3">
+          <h2 className="font-medium">שעות עבודה</h2>
+          <AvailabilityEditor cleanerId={user.cleanerId} />
+        </section>
+      )}
 
       {bookings.isLoading && <p>טוענת...</p>}
       {bookings.isError && <p className="text-destructive">{getErrorMessage(bookings.error)}</p>}

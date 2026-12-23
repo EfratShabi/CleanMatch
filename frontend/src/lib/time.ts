@@ -1,5 +1,8 @@
 const pad = (n: number) => String(n).padStart(2, '0')
 
+// Index = the server's dayOfWeek (0 is Sunday).
+export const DAY_NAMES = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת']
+
 // "09:00" + 2.5 hours -> "11:30:00". Returns null when the booking would pass midnight (the API requires the same day).
 export function addHours(start: string, hours: number): string | null {
   const [h, m] = start.split(':').map(Number)
