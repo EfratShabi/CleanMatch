@@ -1,6 +1,7 @@
 import { Route, Routes } from 'react-router-dom'
 import { RequireAuth } from '@/auth/RequireAuth'
 import ChatPage from '@/pages/ChatPage'
+import CleanerDashboardPage from '@/pages/CleanerDashboardPage'
 import CleanerProfilePage from '@/pages/CleanerProfilePage'
 import HomePage from '@/pages/HomePage'
 import MyBookingsPage from '@/pages/MyBookingsPage'
@@ -25,6 +26,14 @@ export default function App() {
         element={
           <RequireAuth roles={['customer']}>
             <MyBookingsPage />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/dashboard"
+        element={
+          <RequireAuth roles={['cleaner']}>
+            <CleanerDashboardPage />
           </RequireAuth>
         }
       />

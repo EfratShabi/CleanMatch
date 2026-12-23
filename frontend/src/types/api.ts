@@ -155,6 +155,18 @@ export type AgentReply = {
   newMessages: AgentMessage[]
 }
 
+// GET /api/customers/{id}. A cleaner may read it only while she has an active booking with that customer.
+export type CustomerProfile = {
+  id: number
+  firstName: string
+  lastName: string
+  phonNumber: string
+  city: string
+  street: string
+  mikud: string
+  numberFlat: number
+}
+
 // GET /api/auth/me
 export type Me = {
   userId: number

@@ -24,6 +24,9 @@ export default function HomePage() {
                   <Link to="/bookings" className={buttonVariants({ variant: 'outline' })}>ההזמנות שלי</Link>
                 </div>
               )}
+              {user.role === 'cleaner' && (
+                <Link to="/dashboard" className={buttonVariants()}>הדשבורד שלי</Link>
+              )}
               <Button variant="outline" onClick={logout}>התנתקי</Button>
             </div>
           ) : (
